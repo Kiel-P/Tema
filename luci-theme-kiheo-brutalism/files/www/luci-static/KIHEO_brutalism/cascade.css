@@ -606,7 +606,7 @@ fieldset.cbi-section {
   box-shadow: var(--sb-shadow);
   padding: 14px 16px;
   margin: 0 0 18px 0;
-  overflow-x: auto;
+  overflow: visible;
   transition: box-shadow 0.2s var(--sb-ease);
 }
 
@@ -851,7 +851,7 @@ button[disabled],
 }
 
 /* ==========================================================================
-   Forms, Inputs & LuCI 25.12 Dropdowns
+   Forms, Inputs, Checkboxes & LuCI 25.12 Dropdowns
    ========================================================================== */
 .cbi-value {
   display: flex;
@@ -919,61 +919,211 @@ textarea:focus,
   box-shadow: 3px 3px 0px var(--sb-border);
 }
 
-.cbi-dropdown {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  min-height: 36px;
-}
-
-.cbi-dropdown > ul {
-  list-style: none;
+/* --- Custom Checkbox (Checkmark Only, No Green Fill) --- */
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
   margin: 0;
   padding: 0;
-  width: 100%;
-}
-
-.cbi-dropdown:not([open]) > ul > li:not([selected]):not([display]) {
-  display: none;
-}
-
-.cbi-dropdown[open] > ul {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: -2px;
-  right: -2px;
-  max-height: 240px;
-  overflow-y: auto;
-  background: var(--sb-surface);
+  display: inline-grid;
+  place-content: center;
+  background: var(--sb-input-bg);
   border: var(--sb-border-w) solid var(--sb-border);
-  border-radius: var(--sb-radius-xs);
-  box-shadow: var(--sb-shadow);
-  padding: 4px;
-  z-index: 1600;
+  border-radius: 5px;
+  box-shadow: 1.5px 1.5px 0px var(--sb-border);
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: transform 0.12s var(--sb-ease), box-shadow 0.12s var(--sb-ease);
 }
 
-.cbi-dropdown[open] > ul > li {
-  padding: 6px 9px;
-  border-radius: 4px;
-  color: var(--sb-ink);
+input[type="checkbox"]::before {
+  content: "";
+  width: 11px;
+  height: 6px;
+  border-left: 2.5px solid var(--sb-ink);
+  border-bottom: 2.5px solid var(--sb-ink);
+  transform: rotate(-45deg) scale(0);
+  transform-origin: center;
+  margin-top: -2px;
+  transition: transform 0.14s var(--sb-ease);
 }
 
-.cbi-dropdown[open] > ul > li:hover,
-.cbi-dropdown[open] > ul > li[selected] {
-  background: var(--sb-surface-2);
-  font-weight: 800;
+input[type="checkbox"]:checked::before,
+.cbi-dropdown li[selected] > input[type="checkbox"]::before {
+  transform: rotate(-45deg) scale(1);
 }
 
-input[type="checkbox"],
 input[type="radio"] {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
   accent-color: var(--sb-ink);
   cursor: pointer;
   vertical-align: middle;
 }
 
+/* --- LuCI Dropdown (.cbi-dropdown: ul.preview + ul.dropdown & single ul) --- */
+.cbi-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 40px;
+  height: auto;
+  padding: 5px 10px;
+}
+
+.cbi-dropdown > span.more,
+.cbi-dropdown > span.open {
+  flex: 0 0 auto;
+  font-weight: 800;
+  color: var(--sb-ink);
+  user-select: none;
+}
+
+/* 1. Preview list (selected items shown inside the closed/open box) */
+.cbi-dropdown > ul.preview {
+  position: static !important;
+  inset: auto !important;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.cbi-dropdown > ul.preview > li:not([selected]):not([display]) {
+  display: none !important;
+}
+
+.cbi-dropdown > ul.preview > li {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
+  color: var(--sb-ink);
+}
+
+.cbi-dropdown > ul.preview > li input[type="checkbox"] {
+  display: none !important;
+}
+
+/* 2. Dropdown option list (ul.dropdown for multi-select, or single ul for single-select) */
+.cbi-dropdown:not([open]) > ul.dropdown {
+  display: none !important;
+}
+
+.cbi-dropdown:not([open]) > ul:not(.preview):not(.dropdown) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cbi-dropdown:not([open]) > ul:not(.preview):not(.dropdown) > li:not([selected]):not([display]) {
+  display: none !important;
+}
+
+.cbi-dropdown[open] > ul.dropdown,
+.cbi-dropdown[open] > ul:not(.preview) {
+  position: absolute !important;
+  top: calc(100% + 5px) !important;
+  left: -2px !important;
+  right: -2px !important;
+  width: calc(100% + 4px) !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  max-height: 245px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  list-style: none;
+  margin: 0 !important;
+  padding: 5px !important;
+  background: var(--sb-surface) !important;
+  border: var(--sb-border-w) solid var(--sb-border) !important;
+  border-radius: var(--sb-radius-xs) !important;
+  box-shadow: var(--sb-shadow) !important;
+  z-index: 1650 !important;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li,
+.cbi-dropdown[open] > ul:not(.preview) > li {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 7px 10px !important;
+  margin: 0 0 3px 0 !important;
+  border-radius: var(--sb-radius-xs);
+  border-bottom: 1px solid var(--sb-surface-3);
+  color: var(--sb-ink);
+  cursor: pointer;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li:last-child,
+.cbi-dropdown[open] > ul:not(.preview) > li:last-child {
+  border-bottom: none;
+  margin-bottom: 0 !important;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li:hover,
+.cbi-dropdown[open] > ul.dropdown > li[selected],
+.cbi-dropdown[open] > ul:not(.preview) > li:hover,
+.cbi-dropdown[open] > ul:not(.preview) > li[selected] {
+  background: var(--sb-surface-2) !important;
+  font-weight: 800;
+}
+
+.cbi-dropdown li > div,
+.cbi-dropdown li > label,
+.cbi-dropdown li > span {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px;
+  margin: 0 !important;
+  flex-wrap: wrap;
+}
+
+/* Prevent native double-toggle when tapping checkbox inside LuCI dropdown row */
+.cbi-dropdown li input[type="checkbox"] {
+  pointer-events: none !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
 
 /* Dynamic Lists (.cbi-dynlist e.g. NTP Servers, DNS Forwardings) & Checkboxes */
 .cbi-dynlist {
@@ -1028,16 +1178,32 @@ input[type="radio"] {
 
 .cbi-checkbox,
 .cbi-radio {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 32px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  vertical-align: middle;
+}
+
+.cbi-checkbox label:empty,
+.cbi-radio label:empty {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   cursor: pointer;
 }
 
-.cbi-checkbox label,
-.cbi-radio label {
+.cbi-checkbox label:not(:empty),
+.cbi-radio label:not(:empty) {
   font-weight: 700;
+  padding: 4px 2px;
   cursor: pointer;
 }
 
@@ -1324,6 +1490,43 @@ footer .breadcrumb {
 
   .cbi-value-field {
     flex: 0 0 100%;
+  }
+
+  /* Sejajarkan judul (kiri) & kotak ceklis (kanan) dalam batas kartu, deskripsi di bawah */
+  .cbi-value:has(> .cbi-value-field > .cbi-checkbox),
+  .cbi-value:has(> .cbi-value-field > input[type="checkbox"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+
+  .cbi-value:has(> .cbi-value-field > .cbi-checkbox) > .cbi-value-title,
+  .cbi-value:has(> .cbi-value-field > input[type="checkbox"]) > .cbi-value-title {
+    flex: 1 1 calc(100% - 54px);
+    max-width: calc(100% - 54px);
+    padding-top: 0;
+    margin: 0;
+    text-align: left;
+  }
+
+  .cbi-value:has(> .cbi-value-field > .cbi-checkbox) > .cbi-value-field,
+  .cbi-value:has(> .cbi-value-field > input[type="checkbox"]) > .cbi-value-field {
+    display: contents;
+  }
+
+  .cbi-value:has(> .cbi-value-field > .cbi-checkbox) .cbi-checkbox,
+  .cbi-value:has(> .cbi-value-field > input[type="checkbox"]) > input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .cbi-value:has(> .cbi-value-field > .cbi-checkbox) .cbi-value-description,
+  .cbi-value:has(> .cbi-value-field > input[type="checkbox"]) .cbi-value-description {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 2px;
   }
 
   input[type="text"],
